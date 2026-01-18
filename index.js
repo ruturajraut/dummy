@@ -1,8 +1,9 @@
 import express from 'express';
-import 'dotenv/config';
 
 const app = express();
-const PORT = parseInt(process.env.PORT) || 3000;
+
+// Render injects PORT automatically
+const PORT = process.env.PORT || 3000;
 
 const products = [
   { id: 1, name: 'Product A', price: 100 },
@@ -19,16 +20,17 @@ app.get('/products', (req, res) => {
 });
 
 app.get('/products/:id', (req, res) => {
-  const productId = parseInt(req.params.id);
+  const productId = Number(req.params.id);
   const product = products.find(p => p.id === productId);
 
-  if (product) {
-    res.json(product);
-  } else {
-    res.status(404).json({ error: 'Product not found' });
+  if (!product) {
+    return res.status(404).json({ error: 'Product not found' });
   }
+
+  res.json(product);
 });
 
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-}); 
+// IMPORTANT: bind to 0.0.0.0 on Render
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on port ${PORT}`);
+});
